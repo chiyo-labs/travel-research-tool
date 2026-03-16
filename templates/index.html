@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅行前リサーチツール - 入力</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container">
+        <h1 class="site-title">旅行前リサーチツール</h1>
+        <p class="site-subtitle">拠点を決めて、周辺の旅行プランをAIが整理します</p>
+    </div>
+</header>
+
+<main class="container">
+    <section class="card">
+        <h2 class="section-title">旅行の条件を入力</h2>
+        <form action="{{ url_for('result') }}" method="post" class="form-grid">
+            <!-- 拠点の種類 -->
+            <div class="form-group">
+                <label for="base_type">拠点の種類</label>
+                <select id="base_type" name="base_type" required>
+                    <option value="">選択してください</option>
+                    <option value="観光地">観光地</option>
+                    <option value="駅">駅</option>
+                    <option value="ホテル・宿">ホテル・宿</option>
+                </select>
+            </div>
+
+            <!-- 拠点となる場所 -->
+            <div class="form-group">
+                <label for="base_place">拠点となる場所</label>
+                <input
+                    type="text"
+                    id="base_place"
+                    name="base_place"
+                    placeholder="例：唐戸市場、下関駅、○○ホテル"
+                    required
+                >
+            </div>
+
+            <!-- 旅行タイプ -->
+            <div class="form-group">
+                <label for="trip_type">旅行タイプ</label>
+                <select id="trip_type" name="trip_type" required>
+                    <option value="">選択してください</option>
+                    <option value="日帰り">日帰り</option>
+                    <option value="1泊2日">1泊2日</option>
+                    <option value="2泊3日">2泊3日</option>
+                </select>
+            </div>
+
+            <!-- 初日の行動開始時間 -->
+            <div class="form-group">
+                <label for="start_time">初日の行動開始時間</label>
+                <select id="start_time" name="start_time" required>
+                    <option value="">選択してください</option>
+                    <option value="07:00">07:00</option>
+                    <option value="08:00">08:00</option>
+                    <option value="09:00">09:00</option>
+                    <option value="10:00">10:00</option>
+                    <option value="11:00">11:00</option>
+                    <option value="12:00">12:00</option>
+                    <option value="13:00">13:00</option>
+                    <option value="14:00">14:00</option>
+                </select>
+            </div>
+
+            <!-- 年齢層 -->
+            <div class="form-group">
+                <label for="age_group">年齢層</label>
+                <select id="age_group" name="age_group" required>
+                    <option value="">選択してください</option>
+                    <option value="10代">10代</option>
+                    <option value="20代">20代</option>
+                    <option value="30代">30代</option>
+                    <option value="40代">40代</option>
+                    <option value="50代以上">50代以上</option>
+                    <option value="子連れ">子連れ</option>
+                </select>
+            </div>
+
+            <!-- テーマ -->
+            <div class="form-group">
+                <label for="theme">テーマ</label>
+                <select id="theme" name="theme" required>
+                    <option value="">選択してください</option>
+                    <option value="観光重視">観光重視</option>
+                    <option value="グルメ重視">グルメ重視</option>
+                    <option value="カフェ重視">カフェ重視</option>
+                    <option value="ゆっくり">ゆっくり</option>
+                    <option value="アクティブ">アクティブ</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-primary">リサーチ結果を作成する</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card card-note">
+        <h2 class="section-title">このツールについて</h2>
+        <p class="text-muted">
+            旅行前に「拠点」となる場所を決めておくと、周辺の観光・食事・カフェ・宿の候補を整理しやすくなります。
+            このツールでは、AI が条件に合わせたざっくりプランと候補スポットを提案します。
+        </p>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <p class="footer-text">&copy; 旅行前リサーチツール</p>
+    </div>
+</footer>
+</body>
+</html>
+

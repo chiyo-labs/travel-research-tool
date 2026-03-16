@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅行前リサーチツール - 結果</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="site-header">
+    <div class="container">
+        <h1 class="site-title">旅行前リサーチツール</h1>
+        <p class="site-subtitle">リサーチ結果</p>
+    </div>
+</header>
+
+<main class="container">
+    <section class="card">
+        <h2 class="section-title">入力した条件</h2>
+        <dl class="summary-list">
+            <div class="summary-item">
+                <dt>拠点の種類</dt>
+                <dd>{{ form_data.base_type }}</dd>
+            </div>
+            <div class="summary-item">
+                <dt>拠点となる場所</dt>
+                <dd>{{ form_data.base_place }}</dd>
+            </div>
+            <div class="summary-item">
+                <dt>旅行タイプ</dt>
+                <dd>{{ form_data.trip_type }}</dd>
+            </div>
+            <div class="summary-item">
+                <dt>初日の行動開始時間</dt>
+                <dd>{{ form_data.start_time }}</dd>
+            </div>
+            <div class="summary-item">
+                <dt>年齢層</dt>
+                <dd>{{ form_data.age_group }}</dd>
+            </div>
+            <div class="summary-item">
+                <dt>テーマ</dt>
+                <dd>{{ form_data.theme }}</dd>
+            </div>
+        </dl>
+        <div class="form-actions">
+            <a href="{{ url_for('index') }}" class="btn-secondary">条件を変更して再検索する</a>
+        </div>
+    </section>
+
+    {% if error_message %}
+        <section class="card card-error">
+            <h2 class="section-title">エラーが発生しました</h2>
+            <p>{{ error_message }}</p>
+            <p class="text-muted">
+                時間をおいて再度お試しいただくか、設定している API キーや通信環境をご確認ください。
+            </p>
+        </section>
+    {% endif %}
+
+    <section class="card">
+        <h2 class="section-title">おすすめ旅行プラン</h2>
+        {% if plan %}
+            <div class="plan-list">
+                {% for item in plan %}
+                    <article class="plan-item">
+                        <div class="plan-header">
+                            <span class="plan-day">{{ item.day }}</span>
+                            <span class="plan-time">{{ item.time }}</span>
+                            <span class="plan-category">{{ item.category }}</span>
+                        </div>
+                        <h3 class="plan-place">{{ item.place }}</h3>
+                        <p class="plan-reason">{{ item.reason }}</p>
+                        <a
+                            href="https://www.google.com/maps/search/?api=1&query={{ item.place | urlencode }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="link-map"
+                        >
+                            Googleマップで見る
+                        </a>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-muted">プランを取得できませんでした。条件を変えて再度お試しください。</p>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">追加候補スポット</h2>
+        <div class="spot-grid">
+            <!-- 食事処 -->
+            <div class="spot-column">
+                <h3 class="spot-title">食事処</h3>
+                {% if food %}
+                    <ul class="spot-list">
+                        {% for item in food %}
+                            <li class="spot-item">
+                                <h4 class="spot-name">{{ item.name }}</h4>
+                                <p class="spot-reason">{{ item.reason }}</p>
+                                <a
+                                    href="https://www.google.com/maps/search/?api=1&query={{ item.name | urlencode }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="link-map"
+                                >
+                                    Googleマップで検索
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">食事処の候補がありません。</p>
+                {% endif %}
+            </div>
+
+            <!-- カフェ -->
+            <div class="spot-column">
+                <h3 class="spot-title">カフェ</h3>
+                {% if cafe %}
+                    <ul class="spot-list">
+                        {% for item in cafe %}
+                            <li class="spot-item">
+                                <h4 class="spot-name">{{ item.name }}</h4>
+                                <p class="spot-reason">{{ item.reason }}</p>
+                                <a
+                                    href="https://www.google.com/maps/search/?api=1&query={{ item.name | urlencode }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="link-map"
+                                >
+                                    Googleマップで検索
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">カフェの候補がありません。</p>
+                {% endif %}
+            </div>
+
+            <!-- 観光地 -->
+            <div class="spot-column">
+                <h3 class="spot-title">観光地</h3>
+                {% if sightseeing %}
+                    <ul class="spot-list">
+                        {% for item in sightseeing %}
+                            <li class="spot-item">
+                                <h4 class="spot-name">{{ item.name }}</h4>
+                                <p class="spot-reason">{{ item.reason }}</p>
+                                <a
+                                    href="https://www.google.com/maps/search/?api=1&query={{ item.name | urlencode }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="link-map"
+                                >
+                                    Googleマップで検索
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">観光地の候補がありません。</p>
+                {% endif %}
+            </div>
+
+            <!-- 泊まるところ -->
+            <div class="spot-column">
+                <h3 class="spot-title">泊まるところ</h3>
+                {% if stay %}
+                    <ul class="spot-list">
+                        {% for item in stay %}
+                            <li class="spot-item">
+                                <h4 class="spot-name">{{ item.name }}</h4>
+                                <p class="spot-reason">{{ item.reason }}</p>
+                                <a
+                                    href="https://www.google.com/maps/search/?api=1&query={{ item.name | urlencode }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="link-map"
+                                >
+                                    Googleマップで検索
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted">宿泊先の候補がありません。</p>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <p class="footer-text">&copy; 旅行前リサーチツール</p>
+    </div>
+</footer>
+</body>
+</html>
+
