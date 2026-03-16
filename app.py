@@ -5,21 +5,22 @@ import requests
 from dotenv import load_dotenv
 from flask import Flask, render_template, request
 
-
 # .env から環境変数を読み込む
 load_dotenv()
+
+# 起動時にキー末尾4文字を確認
+api_key_check = os.getenv("OPENAI_API_KEY")
+print("ENV KEY LAST 4:", api_key_check[-4:] if api_key_check else None)
 
 app = Flask(__name__)
 
 
 def call_openai_api(prompt: str) -> dict:
-    """
-    OpenAI API を呼び出して、JSON 形式の旅行プラン情報を取得する関数。
-    シンプルな実装にして、エラー時はわかりやすい例外を投げる。
-    """
+
     api_key = os.getenv("OPENAI_API_KEY")
+
     if not api_key:
-        raise RuntimeError("OPENAI_API_KEY が設定されていません。.env を確認してください。")
+        raise RuntimeError("OPENAI_API_KEY が設定されていません")
 
     url = "https://api.openai.com/v1/chat/completions"
 
@@ -28,53 +29,27 @@ def call_openai_api(prompt: str) -> dict:
         "Content-Type": "application/json",
     }
 
-    # モデル名は必要に応じて変更してください
-    model = "gpt-4.1-mini"
-
     data = {
-        "model": model,
+        "model": "gpt-4o-mini",
         "messages": [
-            {
-                "role": "system",
-                "content": (
-                    "あなたは旅行前の情報整理を手伝う日本語の旅行プランナーです。"
-                    "指定された条件に基づき、旅行プランと候補スポットを日本語で考え、"
-                    "指示された JSON 形式のみを返してください。"
-                    "JSON 以外のテキストは一切出力しないでください。"
-                ),
-            },
-            {
-                "role": "user",
-                "content": prompt,
-            },
-        ],
-        "temperature": 0.7,
+            {"role": "system", "content": "あなたは日本語の旅行プランナーです。必ずJSONのみで回答してください。"},
+            {"role": "user", "content": prompt}
+        ]
     }
 
-    try:
-        response = requests.post(url, headers=headers, json=data, timeout=30)
-    except requests.RequestException as e:
-        raise RuntimeError(f"OpenAI API への接続に失敗しました: {e}") from e
+    response = requests.post(url, headers=headers, json=data)
+
+    print("STATUS:", response.status_code)
+    print("BODY:", response.text)
 
     if response.status_code != 200:
-        raise RuntimeError(f"OpenAI API エラーが発生しました (HTTP {response.status_code})")
+        raise RuntimeError(f"OpenAI API エラー: {response.text}")
 
-    try:
-        res_json = response.json()
-    except json.JSONDecodeError as e:
-        raise RuntimeError("OpenAI API から不正なレスポンスが返されました。") from e
+    res_json = response.json()
 
-    try:
-        content = res_json["choices"][0]["message"]["content"]
-    except (KeyError, IndexError) as e:
-        raise RuntimeError("OpenAI API のレスポンス形式が想定と異なります。") from e
+    content = res_json["choices"][0]["message"]["content"]
 
-    # モデルから返ってきた content は JSON 文字列の想定
-    try:
-        return json.loads(content)
-    except json.JSONDecodeError as e:
-        raise RuntimeError("AI からの出力を JSON として読み取れませんでした。プロンプト設定を確認してください。") from e
-
+    return json.loads(content)
 
 def build_prompt(form_data: dict) -> str:
     """
@@ -87,8 +62,6 @@ def build_prompt(form_data: dict) -> str:
     age_group = form_data.get("age_group", "")
     theme = form_data.get("theme", "")
 
-    # モデルに渡す条件説明（日本語）
-    # 出力形式の JSON 仕様も明示する
     prompt = f"""
 以下の条件で、日本語の旅行前リサーチ結果を作ってください。
 
@@ -99,7 +72,7 @@ def build_prompt(form_data: dict) -> str:
 - 年齢層: {age_group}
 - テーマ: {theme}
 
-出力は必ず次のような JSON 形式のみで返してください。余計なテキストは入れないでください。
+出力は必ず次の JSON 形式のみで返してください。余計なテキストは入れないでください。
 
 {{
   "plan": [
@@ -131,16 +104,11 @@ def build_prompt(form_data: dict) -> str:
 
 @app.route("/", methods=["GET"])
 def index():
-    """入力フォーム画面を表示するビュー。"""
     return render_template("index.html")
 
 
 @app.route("/result", methods=["POST"])
 def result():
-    """
-    フォーム送信後の結果画面。
-    OpenAI API を呼び出し、取得した JSON をテンプレートに渡す。
-    """
     form_data = {
         "base_type": request.form.get("base_type", ""),
         "base_place": request.form.get("base_place", ""),
@@ -164,10 +132,8 @@ def result():
     try:
         ai_result = call_openai_api(prompt)
     except RuntimeError as e:
-        # ユーザーにわかりやすい日本語メッセージを表示
         error_message = str(e)
 
-    # 必要なキーがなければ空リストにしておく（テンプレート側で扱いやすくする）
     plan = ai_result.get("plan", [])
     food = ai_result.get("food", [])
     cafe = ai_result.get("cafe", [])
@@ -187,6 +153,4 @@ def result():
 
 
 if __name__ == "__main__":
-    # 開発用サーバーの起動設定
     app.run(debug=True, use_reloader=False)
-

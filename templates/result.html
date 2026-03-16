@@ -61,7 +61,7 @@
     <section class="card">
         <h2 class="section-title">おすすめ旅行プラン</h2>
         {% if plan %}
-            <div class="plan-list">
+            <div id="plan-content" class="plan-list">
                 {% for item in plan %}
                     <article class="plan-item">
                         <div class="plan-header">
@@ -81,6 +81,9 @@
                         </a>
                     </article>
                 {% endfor %}
+            </div>
+            <div class="form-actions">
+                <button type="button" id="share-button" class="btn-primary">共有する</button>
             </div>
         {% else %}
             <p class="text-muted">プランを取得できませんでした。条件を変えて再度お試しください。</p>
@@ -197,7 +200,55 @@
     <div class="container">
         <p class="footer-text">&copy; 旅行前リサーチツール</p>
     </div>
-</footer>
+
+    </footer>
+    <script>
+        (function () {
+            const shareButton = document.getElementById("share-button");
+            const planContent = document.getElementById("plan-content");
+
+            if (!shareButton || !planContent) return;
+
+            shareButton.addEventListener("click", async () => {
+                const text = planContent.innerText || planContent.textContent || "";
+                const shareData = {
+                    title: document.title || "旅行前リサーチツール",
+                    text: text.trim()
+                };
+
+                if (navigator.share) {
+                    try {
+                        await navigator.share(shareData);
+                    } catch (err) {
+                        console.error("共有に失敗しました:", err);
+                    }
+                } else if (navigator.clipboard) {
+                    try {
+                        await navigator.clipboard.writeText(shareData.text);
+                        alert("旅行プランの内容をクリップボードにコピーしました。好きなアプリに貼り付けて共有してください。");
+                    } catch (err) {
+                        console.error("コピーに失敗しました:", err);
+                        alert("コピーに失敗しました。別のブラウザでお試しください。");
+                    }
+                } else {
+                    const textarea = document.createElement("textarea");
+                    textarea.value = shareData.text;
+                    textarea.style.position = "fixed";
+                    textarea.style.top = "-9999px";
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    try {
+                        document.execCommand("copy");
+                        alert("旅行プランの内容をクリップボードにコピーしました。好きなアプリに貼り付けて共有してください。");
+                    } catch (err) {
+                        console.error("コピーに失敗しました:", err);
+                        alert("コピーに失敗しました。別のブラウザでお試しください。");
+                    } finally {
+                        document.body.removeChild(textarea);
+                    }
+                }
+            });
+        })();
+    </script>
 </body>
 </html>
-
